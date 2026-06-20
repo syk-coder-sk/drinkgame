@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>手の中の賭場｜飲み会ミニゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sumi:#16110d;--sumi2:#221710;--shu:#c0392b;--shu-deep:#8e2018;
+  --urushi:#2a1b12;--kin:#d8b349;--kin-dim:#a9842c;--gofun:#f2e8d3;
+  --aka:#cf3b2c;--moegi:#1d3327;--muted:#9c8a72;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:"Zen Kaku Gothic New",sans-serif;
+  background:
+    radial-gradient(120% 80% at 50% 18%, rgba(216,179,73,.10), transparent 45%),
+    radial-gradient(130% 90% at 50% 62%, #3a2417 0%, var(--sumi2) 38%, var(--sumi) 78%);
+  color:var(--gofun);min-height:100%;overflow-x:hidden;position:relative;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;
+  background-image:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 5px),
+                   repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 5px);
+  background-size:5px 5px;}
+.wrap{max-width:520px;margin:0 auto;padding:18px 20px 40px;position:relative;z-index:1}
+
+/* タブ */
+.topnav{display:flex;gap:8px;justify-content:center;margin:4px 0 2px}
+.tab{font-family:"Dela Gothic One",sans-serif;font-size:14px;letter-spacing:.08em;
+  color:var(--muted);background:transparent;cursor:pointer;
+  padding:10px 24px;border-radius:999px;border:1px solid rgba(216,179,73,.2)}
+.tab.active{color:var(--gofun);background:linear-gradient(180deg,var(--shu),var(--shu-deep));border-color:transparent}
+
+.app{display:none}
+.app.active{display:block;animation:fade .45s ease both}
+
+/* 見出し共通 */
+.brand{text-align:center;margin:20px 0 6px}
+.brand .sub{font-family:"Yuji Syuku",serif;color:var(--kin);letter-spacing:.5em;font-size:13px;padding-left:.5em;opacity:.85}
+.brand h1{font-family:"Dela Gothic One",sans-serif;font-size:clamp(46px,16vw,82px);line-height:.92;
+  color:var(--gofun);letter-spacing:.04em;margin:6px 0 10px;
+  text-shadow:0 2px 0 var(--shu-deep),0 5px 18px rgba(0,0,0,.6);}
+.brand h1 b{color:var(--shu)}
+#app-roulette .brand h1{font-size:clamp(40px,13vw,64px)}
+#app-roulette .brand{margin:18px 0 6px}
+.seal{display:inline-block;font-family:"Yuji Syuku",serif;color:var(--gofun);
+  border:2px solid var(--shu);background:var(--shu-deep);padding:5px 14px;border-radius:6px;
+  font-size:13px;letter-spacing:.35em;transform:rotate(-3deg);box-shadow:0 3px 10px rgba(0,0,0,.4);padding-left:calc(.35em + 6px)}
+.tagline{text-align:center;color:var(--muted);font-size:13px;margin-top:18px;line-height:1.8}
+
+.screen{display:none;animation:fade .5s ease both}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ボタン */
+.btn{font-family:"Dela Gothic One",sans-serif;display:block;width:100%;border:none;cursor:pointer;
+  background:linear-gradient(180deg,var(--shu),var(--shu-deep));color:var(--gofun);
+  font-size:19px;letter-spacing:.12em;padding:17px;border-radius:13px;margin-top:14px;
+  box-shadow:0 4px 0 #5e120c,0 8px 20px rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #5e120c,0 4px 12px rgba(0,0,0,.4)}
+.btn.ghost{background:transparent;color:var(--kin);border:1.5px solid var(--kin-dim);box-shadow:none;font-size:15px;padding:13px}
+.btn.ghost:active{transform:translateY(1px);background:rgba(216,179,73,.08)}
+.btn:disabled{opacity:.45;pointer-events:none}
+
+/* パネル */
+.panel{background:linear-gradient(180deg,rgba(42,27,18,.85),rgba(28,18,12,.85));
+  border:1px solid rgba(216,179,73,.22);border-radius:16px;padding:18px;margin-top:18px;backdrop-filter:blur(2px)}
+.panel h2{font-family:"Dela Gothic One",sans-serif;font-size:15px;color:var(--kin);letter-spacing:.1em;margin-bottom:6px}
+#app-chinchiro .panel h2{margin-bottom:14px}
+.panel .hint{font-size:12px;color:var(--muted);margin-bottom:14px}
+.add{margin-top:12px;width:100%;background:rgba(216,179,73,.08);border:1px dashed var(--kin-dim);
+  color:var(--kin);font-family:inherit;font-weight:700;padding:12px;border-radius:10px;cursor:pointer;
+  font-size:14px;letter-spacing:.08em}
+.add:active{background:rgba(216,179,73,.16)}
+.add:disabled{opacity:.35;pointer-events:none}
+
+/* 入力行（共通） */
+.players,.items{list-style:none;display:flex;flex-direction:column;gap:9px}
+.prow,.irow{display:flex;align-items:center;gap:10px}
+.pnum,.inum{font-family:"Dela Gothic One",sans-serif;color:var(--shu);width:22px;text-align:center;flex:none;font-size:13px}
+.prow input,.irow input{flex:1;background:rgba(0,0,0,.3);border:1px solid rgba(216,179,73,.25);
+  color:var(--gofun);font-family:inherit;font-size:16px;padding:12px 14px;border-radius:10px}
+.prow input:focus,.irow input:focus{outline:none;border-color:var(--shu)}
+.prow .del,.irow .del{flex:none;width:38px;height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(0,0,0,.25);color:var(--muted);font-size:20px;cursor:pointer}
+.prow .del:active,.irow .del:active{background:rgba(207,59,44,.25)}
+
+/* 役と飲みのきまり */
+.rules-toggle{text-align:center;margin-top:20px}
+.rules-toggle button{background:none;border:none;color:var(--muted);font-family:inherit;font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.rules{font-size:13px;line-height:2;color:var(--muted);margin-top:12px;display:none}
+.rules.open{display:block}
+.rules .yk{display:flex;justify-content:space-between;border-bottom:1px dashed rgba(255,255,255,.08);padding:6px 0}
+.rules .yk b{color:var(--gofun)}
+
+/* チンチロ・プレイ */
+.turnbar{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:12px 16px;border-radius:13px;
+  background:linear-gradient(90deg,rgba(142,32,24,.4),rgba(42,27,18,.4));border:1px solid rgba(216,179,73,.2)}
+.turnbar .who{font-family:"Dela Gothic One",sans-serif;font-size:21px;color:var(--gofun)}
+.turnbar .who small{display:block;font-family:"Zen Kaku Gothic New";font-size:11px;color:var(--kin);letter-spacing:.2em;font-weight:700}
+.turnbar .prog{font-size:12px;color:var(--muted);text-align:right;line-height:1.5}
+.turnbar .prog b{color:var(--shu);font-size:16px;font-family:"Dela Gothic One"}
+
+.bowl-stage{position:relative;height:330px;margin:18px 0 4px;display:flex;align-items:center;justify-content:center}
+.bowl{position:relative;width:300px;height:300px;border-radius:50%}
+.bowl.shake{animation:bowlshake .5s ease}
+@keyframes bowlshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,4px) rotate(-2deg)}
+  45%{transform:translate(8px,-3px) rotate(2deg)}70%{transform:translate(-5px,2px) rotate(-1deg)}}
+.bowl .rim{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%, #d8503e 0%, #a82a1d 42%, #7a1a11 70%, #4d0f09 100%);
+  box-shadow:inset 0 0 36px rgba(0,0,0,.7),inset 0 8px 22px rgba(255,255,255,.12),
+    0 0 0 9px var(--urushi),0 0 0 12px #120b07,0 26px 50px rgba(0,0,0,.6)}
+.bowl .floor{position:absolute;inset:46px;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%, #8e2018 0%, #5c130d 75%, #3a0b07 100%);
+  box-shadow:inset 0 6px 20px rgba(0,0,0,.65)}
+.shadow{position:absolute;bottom:24px;left:50%;width:230px;height:46px;transform:translateX(-50%);
+  background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);filter:blur(3px)}
+
+.dice-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:16px}
+.die{width:60px;height:60px;border-radius:13px;background:linear-gradient(150deg,#fbf6e8,#e6d8bb);
+  border:1px solid #cdbb91;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.7),inset 0 -5px 9px rgba(150,120,70,.4),0 9px 15px rgba(0,0,0,.5);
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;will-change:transform}
+.pip{width:11px;height:11px;border-radius:50%;align-self:center;justify-self:center;
+  background:radial-gradient(circle at 35% 30%,#5a4326,#2c1d0c);box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+.pip.red{background:radial-gradient(circle at 35% 30%,#e0503e,#9c1d12)}
+.p-tl{grid-area:1/1}.p-tc{grid-area:1/2}.p-tr{grid-area:1/3}
+.p-ml{grid-area:2/1}.p-mc{grid-area:2/2}.p-mr{grid-area:2/3}
+.p-bl{grid-area:3/1}.p-bc{grid-area:3/2}.p-br{grid-area:3/3}
+.die.rolling{animation:diebounce var(--dur,1s) cubic-bezier(.3,.5,.25,1) both}
+@keyframes diebounce{
+  0%{transform:translateY(-82px) rotate(var(--r0)) scale(.84)}
+  45%{transform:translateY(3px) rotate(var(--r1)) scale(1.07)}
+  62%{transform:translateY(-26px) rotate(var(--r2)) scale(1)}
+  80%{transform:translateY(0) rotate(var(--r3)) scale(1.03)}
+  100%{transform:translateY(0) rotate(var(--rf)) scale(1)}}
+
+.callout{text-align:center;min-height:64px;margin-top:6px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.callout .yname{font-family:"Dela Gothic One",sans-serif;font-size:34px;letter-spacing:.06em;opacity:0;transform:scale(.7)}
+.callout .yname.show{animation:pop .45s cubic-bezier(.2,1.5,.4,1) forwards}
+.callout .ydesc{font-size:13px;color:var(--muted);margin-top:2px;letter-spacing:.1em}
+.yname.kin{color:var(--kin);text-shadow:0 0 22px rgba(216,179,73,.6)}
+.yname.shu{color:var(--shu)}
+.yname.gray{color:var(--muted)}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+.dice-readout{text-align:center;font-family:"Dela Gothic One";letter-spacing:.3em;color:var(--muted);font-size:15px;height:20px;margin-top:2px}
+.actions{margin-top:8px}
+
+/* チンチロ・結果 */
+.result-head{text-align:center;margin:20px 0 6px}
+.result-head .k{font-family:"Yuji Syuku",serif;color:var(--kin);letter-spacing:.4em;font-size:13px}
+.result-head h2{font-family:"Dela Gothic One";font-size:40px;color:var(--gofun);margin-top:4px}
+.rank{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.rank li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(42,27,18,.85),rgba(28,18,12,.8));border:1px solid rgba(216,179,73,.18)}
+.rank li.top{border-color:var(--kin);box-shadow:0 0 22px rgba(216,179,73,.18);background:linear-gradient(180deg,rgba(80,58,20,.6),rgba(42,27,18,.85))}
+.rank li.loser{border-color:var(--shu);background:linear-gradient(180deg,rgba(120,26,17,.55),rgba(42,27,18,.85))}
+.rank .pos{font-family:"Dela Gothic One";font-size:24px;width:42px;text-align:center;flex:none;color:var(--muted)}
+.rank li.top .pos{color:var(--kin)}
+.rank .nm{flex:1;min-width:0}
+.rank .nm b{font-weight:900;font-size:18px;display:block}
+.rank .nm span{font-size:12px;color:var(--muted)}
+.rank .yk{font-family:"Dela Gothic One";font-size:15px;text-align:right;flex:none}
+.rank .yk.kin{color:var(--kin)}.rank .yk.shu{color:var(--shu)}.rank .yk.gray{color:var(--muted)}
+.verdict{margin-top:18px;text-align:center;padding:20px;border-radius:15px;
+  background:linear-gradient(180deg,rgba(142,32,24,.35),rgba(28,18,12,.6));border:1px dashed var(--shu)}
+.verdict .label{font-family:"Yuji Syuku",serif;color:var(--shu);letter-spacing:.4em;font-size:12px}
+.verdict .drink{font-family:"Dela Gothic One";font-size:30px;color:var(--gofun);margin:8px 0;line-height:1.2}
+.verdict .cups{color:var(--kin);font-size:15px;font-weight:700}
+.foot{margin-top:8px}
+
+/* ルーレット */
+.wheel-wrap{position:relative;width:300px;height:300px;margin:14px auto 6px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.55))}
+.wheel{display:block;width:300px;height:300px;transform-origin:center center}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;
+  border-left:15px solid transparent;border-right:15px solid transparent;border-top:26px solid var(--kin);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.pointer::after{content:"";position:absolute;top:-30px;left:-15px;width:30px;height:30px;border-radius:50%;
+  background:var(--shu-deep);border:2px solid var(--kin);z-index:-1}
+.spinout{text-align:center;min-height:70px;margin:6px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spinout .lead{font-family:"Yuji Syuku",serif;color:var(--kin);letter-spacing:.4em;font-size:12px;opacity:0}
+.spinout .hit{font-family:"Dela Gothic One",sans-serif;font-size:clamp(26px,8vw,38px);color:var(--gofun);
+  letter-spacing:.04em;opacity:0;transform:scale(.7);line-height:1.15;padding:0 8px}
+.spinout.show .lead{animation:fadein .4s .05s both}
+.spinout.show .hit{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes fadein{to{opacity:1}}
+.presets{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.presets button{flex:1;min-width:80px;font-family:inherit;font-weight:700;font-size:13px;letter-spacing:.06em;
+  color:var(--kin);background:rgba(216,179,73,.08);border:1px solid var(--kin-dim);padding:11px 6px;border-radius:10px;cursor:pointer}
+.presets button:active{background:rgba(216,179,73,.18)}
+.presets button:disabled{opacity:.4;pointer-events:none}
+
+.flash{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:0;
+  background:radial-gradient(circle,rgba(216,179,73,.5),transparent 60%)}
+.flash.go{animation:flashfx .7s ease}
+@keyframes flashfx{0%{opacity:0}15%{opacity:.85}100%{opacity:0}}
+
+.credit{text-align:center;color:#5c4d3a;font-size:11px;margin-top:30px;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div class="flash" id="flash"></div>
+<div class="wrap">
+
+  <nav class="topnav">
+    <button class="tab active" data-app="chinchiro">チンチロ</button>
+    <button class="tab" data-app="roulette">ルーレット</button>
+  </nav>
+
+  <!-- ════════ チンチロ ════════ -->
+  <div class="app active" id="app-chinchiro">
+
+    <section class="screen active" data-screen="setup">
+      <div class="brand">
+        <div class="sub">のんで・ふって・かけて</div>
+        <h1>チン<b>チロ</b></h1>
+        <div class="seal">飲 会 賭 場</div>
+      </div>
+      <p class="tagline">丼に三つの賽を投げ入れて、出た役で勝負。<br>ビリは一杯、ヒフミは二杯、ピンゾロ出せば神になる。</p>
+
+      <div class="panel">
+        <h2>雀卓を囲む面々</h2>
+        <ul class="players" id="players"></ul>
+        <button class="add" id="addPlayer">＋ 人を増やす</button>
+      </div>
+
+      <button class="btn" id="startBtn">賭場を開く</button>
+
+      <div class="rules-toggle">
+        <button id="rulesBtn">役と飲みのきまり ▾</button>
+        <div class="rules" id="rules">
+          <div class="yk"><b>ピンゾロ</b><span>1・1・1／場の全員が飲む</span></div>
+          <div class="yk"><b>アラシ（ゾロ目）</b><span>同じ目三つ／強い・大きいほど上</span></div>
+          <div class="yk"><b>シゴロ</b><span>4・5・6／勝ち</span></div>
+          <div class="yk"><b>目（出目）</b><span>二つ揃い＋一つ／その一つが出目</span></div>
+          <div class="yk"><b>ブタ（目なし）</b><span>バラバラ／三投まで振り直し</span></div>
+          <div class="yk"><b>ヒフミ</b><span>1・2・3／大負け、二杯</span></div>
+          <p style="margin-top:12px;color:#7a6a52">勝負は役の強さで順位付け。最下位が一杯、ヒフミを出したら問答無用で二杯。ピンゾロを出した者は飲まず、好きな相手に一杯指名できる。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="play">
+      <div class="turnbar">
+        <div class="who" id="whoName">—<small id="whoLabel">てばん</small></div>
+        <div class="prog" id="prog"></div>
+      </div>
+      <div class="bowl-stage">
+        <div class="shadow"></div>
+        <div class="bowl" id="bowl">
+          <div class="rim"></div>
+          <div class="floor"></div>
+          <div class="dice-layer" id="diceLayer"></div>
+        </div>
+      </div>
+      <div class="dice-readout" id="readout"></div>
+      <div class="callout">
+        <div class="yname" id="yname"></div>
+        <div class="ydesc" id="ydesc"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="rollBtn">壺を振る</button>
+        <button class="btn ghost" id="nextBtn" style="display:none">次の人へ ▸</button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="result">
+      <div class="result-head">
+        <div class="k">勝　負　あ　り</div>
+        <h2>結びの番付</h2>
+      </div>
+      <ol class="rank" id="rank"></ol>
+      <div class="verdict" id="verdict"></div>
+      <button class="btn foot" id="againBtn">もう一番いく</button>
+      <button class="btn ghost" id="membersBtn">面々を変える</button>
+    </section>
+
+  </div>
+
+  <!-- ════════ ルーレット ════════ -->
+  <div class="app" id="app-roulette">
+    <div class="brand">
+      <div class="sub">だれが・なにを</div>
+      <h1>運命の<b>輪</b></h1>
+    </div>
+
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <div id="wheelMount"></div>
+    </div>
+
+    <div class="spinout" id="spinout">
+      <div class="lead">天 の 配 剤</div>
+      <div class="hit" id="hit"></div>
+    </div>
+
+    <button class="btn" id="spinBtn">輪をまわす</button>
+
+    <div class="panel">
+      <h2>輪に乗せるもの</h2>
+      <div class="hint">名前・罰ゲーム・お題、なんでも。下から差し替えてもいい。</div>
+      <div class="presets">
+        <button data-preset="batsu">罰ゲーム</button>
+        <button data-preset="odai">お題トーク</button>
+        <button data-preset="hai">飲む杯数</button>
+      </div>
+      <ul class="items" id="items"></ul>
+      <button class="add" id="addItem">＋ 項目を足す</button>
+    </div>
+  </div>
+
+  <p class="credit">手の中の賭場 ・ チンチロ ＆ 運命の輪</p>
+</div>
+
+<script>
+/* ── タブ切り替え ── */
+(function(){
+  var tabs=document.querySelectorAll(".tab");
+  var apps=document.querySelectorAll(".app");
+  tabs.forEach(function(t){
+    t.addEventListener("click",function(){
+      tabs.forEach(function(x){x.classList.remove("active")});
+      t.classList.add("active");
+      var id="app-"+t.getAttribute("data-app");
+      apps.forEach(function(a){a.classList.toggle("active",a.id===id)});
+      window.scrollTo(0,0);
+    });
+  });
+})();
+
+/* ── チンチロ ── */
+(function(){
+  "use strict";
+  var root=document.getElementById("app-chinchiro");
+  var $=function(s){return root.querySelector(s)};
+  var flashEl=document.getElementById("flash");
+
+  var names=["親方","おかみ","若衆"];
+  var state=null;
+
+  function renderPlayers(){
+    var ul=$("#players");ul.innerHTML="";
+    names.forEach(function(nm,i){
+      var li=document.createElement("li");li.className="prow";
+      li.innerHTML='<span class="pnum">'+(i+1)+'</span>'+
+        '<input type="text" maxlength="8" placeholder="名前" value="'+esc(nm).replace(/"/g,'&quot;')+'">'+
+        '<button class="del" aria-label="削除">×</button>';
+      li.querySelector("input").addEventListener("input",function(e){names[i]=e.target.value});
+      li.querySelector(".del").addEventListener("click",function(){
+        if(names.length<=2)return;names.splice(i,1);renderPlayers();
+      });
+      ul.appendChild(li);
+    });
+    $("#addPlayer").disabled=names.length>=8;
+  }
+  $("#addPlayer").addEventListener("click",function(){
+    if(names.length>=8)return;names.push("");renderPlayers();
+    $("#players").lastChild.querySelector("input").focus();
+  });
+  $("#rulesBtn").addEventListener("click",function(){
+    var r=$("#rules");r.classList.toggle("open");
+    this.textContent="役と飲みのきまり "+(r.classList.contains("open")?"▴":"▾");
+  });
+  $("#startBtn").addEventListener("click",function(){
+    var clean=names.map(function(n){return (n||"").trim()}).filter(Boolean);
+    if(clean.length<2){alert("二人以上で勝負！名前を入れてね");return}
+    names=clean.concat(names.filter(function(n){return !n.trim()}));
+    startGame(clean);
+  });
+
+  function judge(d){
+    var s=d.slice().sort(function(a,b){return a-b});
+    var a=s[0],b=s[1],c=s[2];
+    if(a===1&&b===1&&c===1) return{type:"pinzoro",name:"ピンゾロ",score:1000,cls:"kin",desc:"一の三つ重ね・役満"};
+    if(a===b&&b===c)        return{type:"arashi",name:"アラシ",score:600+a*10,cls:"kin",desc:a+"の嵐・ゾロ目"};
+    if(a===4&&b===5&&c===6) return{type:"shigoro",name:"シゴロ",score:500,cls:"shu",desc:"四・五・六"};
+    if(a===1&&b===2&&c===3) return{type:"hifumi",name:"ヒフミ",score:-100,cls:"gray",desc:"一・二・三・大負け"};
+    if(a===b||b===c){var eye=(a===b)?c:a;return{type:"me",name:eye+"の目",score:100+eye,cls:eye>=5?"shu":"",desc:"出目 "+eye}}
+    return{type:"buta",name:"目なし",score:0,cls:"gray",desc:"ブタ・振り直し"};
+  }
+
+  var PIPS={1:["mc"],2:["tl","br"],3:["tl","mc","br"],4:["tl","tr","bl","br"],
+    5:["tl","tr","mc","bl","br"],6:["tl","tr","ml","mr","bl","br"]};
+  var POS={tl:"p-tl",tr:"p-tr",ml:"p-ml",mr:"p-mr",mc:"p-mc",bl:"p-bl",br:"p-br",tc:"p-tc",bc:"p-bc"};
+  function faceHTML(n){var h="";PIPS[n].forEach(function(k){h+='<span class="pip'+(n===1?" red":"")+' '+POS[k]+'"></span>'});return h}
+  function buildDie(v){var d=document.createElement("div");d.className="die";d.innerHTML=faceHTML(v);return d}
+  function setFace(die,n){die.innerHTML=faceHTML(n)}
+
+  function startGame(list){
+    state={players:list.map(function(n){return{name:n,dice:null,judge:null,attempts:0}}),idx:0};
+    beginTurn();showScreen("play");
+  }
+  function showScreen(name){
+    root.querySelectorAll(".screen").forEach(function(s){
+      s.classList.toggle("active",s.getAttribute("data-screen")===name);
+    });
+    window.scrollTo(0,0);
+  }
+
+  var rolling=false;
+  function beginTurn(){
+    var p=state.players[state.idx];
+    $("#whoName").innerHTML=esc(p.name)+'<small>'+(state.idx===0?"おやかた":"てばん")+'</small>';
+    $("#prog").innerHTML="<b>"+(state.idx+1)+"</b> ／ "+state.players.length+" 人目<br>振り直し 0 / 3";
+    $("#yname").className="yname";$("#yname").textContent="";$("#ydesc").textContent="";$("#readout").textContent="";
+    $("#rollBtn").style.display="block";$("#rollBtn").disabled=false;$("#rollBtn").textContent="壺を振る";
+    $("#nextBtn").style.display="none";
+    var layer=$("#diceLayer");layer.innerHTML="";
+    for(var i=0;i<3;i++)layer.appendChild(buildDie(1+Math.floor(Math.random()*6)));
+  }
+
+  $("#rollBtn").addEventListener("click",roll);
+  function roll(){
+    if(rolling)return;rolling=true;
+    var p=state.players[state.idx];p.attempts++;
+    $("#rollBtn").disabled=true;
+    $("#yname").className="yname";$("#yname").textContent="";$("#ydesc").textContent="";$("#readout").textContent="";
+    var d=[1,2,3].map(function(){return 1+Math.floor(Math.random()*6)});
+    var bowl=$("#bowl");bowl.classList.remove("shake");void bowl.offsetWidth;bowl.classList.add("shake");
+    var layer=$("#diceLayer");layer.innerHTML="";
+    var dies=[0,1,2].map(function(){
+      var el=buildDie(1+Math.floor(Math.random()*6));
+      var dir=Math.random()<.5?1:-1;
+      el.style.setProperty("--dur","1s");
+      el.style.setProperty("--r0",(Math.random()*40-20)+"deg");
+      el.style.setProperty("--r1",(dir*(170+Math.random()*120))+"deg");
+      el.style.setProperty("--r2",(dir*(250+Math.random()*120))+"deg");
+      el.style.setProperty("--r3",(dir*(300+Math.random()*80))+"deg");
+      el.style.setProperty("--rf",(Math.random()*16-8)+"deg");
+      el.classList.add("rolling");layer.appendChild(el);return el;
+    });
+    var iv=setInterval(function(){dies.forEach(function(el){setFace(el,1+Math.floor(Math.random()*6))})},75);
+    setTimeout(function(){
+      clearInterval(iv);
+      dies.forEach(function(el,i){setFace(el,d[i])});
+      finishRoll(d);
+    },1050);
+  }
+
+  function finishRoll(d){
+    rolling=false;
+    var p=state.players[state.idx];
+    var res=judge(d);p.dice=d;p.judge=res;
+    $("#readout").textContent=d.join(" ・ ");
+    $("#prog").innerHTML="<b>"+(state.idx+1)+"</b> ／ "+state.players.length+" 人目<br>振り直し "+(p.attempts-1)+" / 3";
+    var yn=$("#yname");yn.textContent=res.name;yn.className="yname "+res.cls;void yn.offsetWidth;yn.classList.add("show");
+    $("#ydesc").textContent=res.desc;
+    if(res.type==="pinzoro"||res.type==="arashi"){flash();}
+    if(res.type==="buta"&&p.attempts<3){
+      $("#rollBtn").style.display="block";$("#rollBtn").disabled=false;
+      $("#rollBtn").textContent="もう一度振る（残り"+(3-p.attempts)+"）";
+    }else{
+      $("#rollBtn").style.display="none";
+      var last=state.idx>=state.players.length-1;
+      var nb=$("#nextBtn");nb.style.display="block";nb.textContent=last?"勝負あり ▸":"次の人へ ▸";
+    }
+  }
+
+  $("#nextBtn").addEventListener("click",function(){
+    if(state.idx>=state.players.length-1){showResult();}
+    else{state.idx++;beginTurn();}
+  });
+
+  function flash(){flashEl.classList.remove("go");void flashEl.offsetWidth;flashEl.classList.add("go")}
+
+  function showResult(){
+    var ps=state.players.slice().sort(function(a,b){return b.judge.score-a.judge.score});
+    var ol=$("#rank");ol.innerHTML="";
+    var worst=ps[ps.length-1];
+    ps.forEach(function(p,i){
+      var li=document.createElement("li");
+      if(i===0)li.className="top";
+      if(p===worst)li.className="loser";
+      var medal=(i===0)?"壱":(i===1)?"弐":(i===2)?"参":(i+1);
+      li.innerHTML='<span class="pos">'+medal+'</span>'+
+        '<span class="nm"><b>'+esc(p.name)+'</b><span>'+p.dice.join("・")+'</span></span>'+
+        '<span class="yk '+p.judge.cls+'">'+p.judge.name+'</span>';
+      ol.appendChild(li);
+    });
+    var v=$("#verdict"),winner=ps[0],html="";
+    if(winner.judge.type==="pinzoro"){
+      html='<div class="label">ピ ン ゾ ロ 降 臨</div><div class="drink">'+esc(winner.name)+' は神</div>'+
+        '<div class="cups">場の全員に一杯ずつ指名できる🍶</div>';
+    }else{
+      var cups=(worst.judge.type==="hifumi")?2:1;
+      var why=(worst.judge.type==="hifumi")?"ヒフミの大負け":"最下位";
+      html='<div class="label">飲 む は 誰 そ</div><div class="drink">'+esc(worst.name)+'</div>'+
+        '<div class="cups">'+why+'につき '+cups+' 杯 🍶</div>';
+    }
+    v.innerHTML=html;showScreen("result");
+  }
+
+  function esc(s){return (s+"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+  $("#againBtn").addEventListener("click",function(){startGame(state.players.map(function(p){return p.name}))});
+  $("#membersBtn").addEventListener("click",function(){showScreen("setup")});
+
+  renderPlayers();
+})();
+
+/* ── ルーレット ── */
+(function(){
+  "use strict";
+  var root=document.getElementById("app-roulette");
+  var $=function(s){return root.querySelector(s)};
+  var $$=function(s){return root.querySelectorAll(s)};
+  var flashEl=document.getElementById("flash");
+
+  var PRESETS={
+    batsu:["イッキ！","一発ギャグ","モノマネ","変顔キープ","隣にお酌","好きな人に告白","セーフ","もう一周"],
+    odai:["最近ハマってる事","初恋の話","ここだけの秘密","今年の目標","タイプの異性","一番の失敗談","自慢できる事","最近泣いた話"],
+    hai:["1杯","2杯","3杯","一気！","セーフ","指名して飲ます","半分こ","おかわり"]
+  };
+  var items=["イッキ！","一発ギャグ","お酌して回る","隣と乾杯","モノマネ","セーフ"];
+  var COLORS=[
+    {fill:"#a82a1d",text:"#f4ead4"},{fill:"#241710",text:"#e6cd8f"},
+    {fill:"#9a7b2e",text:"#1a120c"},{fill:"#6f1810",text:"#f4ead4"}
+  ];
+  var MAX=12,currentRotation=0,spinning=false;
+
+  function esc(s){return (s+"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function pt(cx,cy,r,deg){var t=deg*Math.PI/180;return{x:cx+r*Math.sin(t),y:cy-r*Math.cos(t)}}
+
+  function buildSVG(){
+    var n=items.length,seg=360/n,cx=150,cy=150,r=146;
+    var fs=n<=6?15:(n<=9?12.5:10.5);
+    var p=['<svg viewBox="0 0 300 300" class="wheel" xmlns="http://www.w3.org/2000/svg">'];
+    items.forEach(function(label,i){
+      var a0=i*seg,a1=(i+1)*seg,P0=pt(cx,cy,r,a0),P1=pt(cx,cy,r,a1);
+      var large=seg>180?1:0,col=COLORS[i%COLORS.length];
+      p.push('<path d="M'+cx+' '+cy+' L'+P0.x.toFixed(2)+' '+P0.y.toFixed(2)+
+        ' A'+r+' '+r+' 0 '+large+' 1 '+P1.x.toFixed(2)+' '+P1.y.toFixed(2)+
+        ' Z" fill="'+col.fill+'" stroke="#160f0a" stroke-width="1.5"/>');
+      var mid=a0+seg/2,flip=mid>90&&mid<270,rot=flip?mid+180:mid,tp=pt(cx,cy,r*0.6,mid);
+      p.push('<text x="'+tp.x.toFixed(2)+'" y="'+tp.y.toFixed(2)+'" fill="'+col.text+
+        '" font-size="'+fs+'" font-family="Zen Kaku Gothic New,sans-serif" font-weight="700" '+
+        'text-anchor="middle" dominant-baseline="middle" transform="rotate('+rot.toFixed(2)+' '+
+        tp.x.toFixed(2)+' '+tp.y.toFixed(2)+')">'+esc(label)+'</text>');
+    });
+    p.push('<circle cx="150" cy="150" r="148" fill="none" stroke="#d8b349" stroke-width="3"/>');
+    p.push('<circle cx="150" cy="150" r="19" fill="#160f0a" stroke="#d8b349" stroke-width="3"/>');
+    p.push('<circle cx="150" cy="150" r="6" fill="#d8b349"/>');
+    p.push('</svg>');
+    return p.join('');
+  }
+
+  function renderWheel(){
+    var mount=$("#wheelMount");mount.innerHTML=buildSVG();
+    var svg=mount.querySelector("svg");
+    svg.style.transition="none";currentRotation=0;svg.style.transform="rotate(0deg)";
+    $("#spinBtn").disabled=items.length<2;
+  }
+
+  function spin(){
+    if(spinning||items.length<2)return;
+    spinning=true;$("#spinBtn").disabled=true;
+    var out=$("#spinout");out.classList.remove("show");$("#hit").textContent="";
+    setEditable(false);
+    var svg=$("#wheelMount").querySelector("svg");
+    var n=items.length,seg=360/n,idx=Math.floor(Math.random()*n);
+    var center=idx*seg+seg/2,landing=(360-(center%360))%360;
+    currentRotation=currentRotation-(currentRotation%360)+360*6+landing;
+    svg.style.transition="transform 4.6s cubic-bezier(.12,.66,.13,1)";
+    svg.style.transform="rotate("+currentRotation+"deg)";
+    var done=function(){
+      svg.removeEventListener("transitionend",done);
+      spinning=false;$("#spinBtn").disabled=false;setEditable(true);showHit(items[idx]);
+    };
+    svg.addEventListener("transitionend",done);
+  }
+
+  function showHit(label){
+    $("#hit").textContent=label;
+    var out=$("#spinout");out.classList.remove("show");void out.offsetWidth;out.classList.add("show");
+    flashEl.classList.remove("go");void flashEl.offsetWidth;flashEl.classList.add("go");
+  }
+
+  function renderList(){
+    var ul=$("#items");ul.innerHTML="";
+    items.forEach(function(label,i){
+      var li=document.createElement("li");li.className="irow";
+      li.innerHTML='<span class="inum">'+(i+1)+'</span>'+
+        '<input type="text" maxlength="10" value="'+esc(label).replace(/"/g,'&quot;')+'">'+
+        '<button class="del" aria-label="削除">×</button>';
+      li.querySelector("input").addEventListener("input",function(e){items[i]=e.target.value;renderWheel()});
+      li.querySelector(".del").addEventListener("click",function(){
+        if(items.length<=2)return;items.splice(i,1);renderList();renderWheel();
+      });
+      ul.appendChild(li);
+    });
+    $("#addItem").disabled=items.length>=MAX;
+  }
+  function setEditable(on){
+    var ul=$("#items");ul.style.pointerEvents=on?"":"none";ul.style.opacity=on?"":".5";
+    $$(".presets button").forEach(function(b){b.disabled=!on});
+    $("#addItem").disabled=on?items.length>=MAX:true;
+  }
+
+  $("#addItem").addEventListener("click",function(){
+    if(items.length>=MAX)return;items.push("");renderList();renderWheel();
+    $("#items").lastChild.querySelector("input").focus();
+  });
+  $$(".presets button").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(spinning)return;
+      items=PRESETS[btn.getAttribute("data-preset")].slice();
+      renderList();renderWheel();
+      $("#spinout").classList.remove("show");$("#hit").textContent="";
+    });
+  });
+  $("#spinBtn").addEventListener("click",spin);
+
+  renderList();renderWheel();
+})();
+</script>
+</body>
+</html>
